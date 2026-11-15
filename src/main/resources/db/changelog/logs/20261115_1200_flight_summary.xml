@@ -1,0 +1,33 @@
+<databaseChangeLog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xsi:schemaLocation="
+                    http://www.liquibase.org/xml/ns/dbchangelog
+                    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <changeSet id="20261115_1200_flight_summary" author="gatomek">
+        <createTable schemaName="radar_eventsaver" tableName="flightsummary">
+            <column name="uuid" type="uuid">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="icao" type="varchar2(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="start" type="timestamptz"/>
+            <column name="stop" type="timestamptz"/>
+            <column name="logsize" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="duration" type="int">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="timestamptz">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="flightsummary" indexName="flightsummary_icao_idx" schemaName="radar_eventsaver">
+            <column name="icao"/>
+        </createIndex>
+
+    </changeSet>
+</databaseChangeLog>
