@@ -1,0 +1,36 @@
+<databaseChangeLog xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xsi:schemaLocation="
+                    http://www.liquibase.org/xml/ns/dbchangelog
+                    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <changeSet id="20261207_1200_flight" author="gatomek">
+        <createSequence schemaName="radar_eventsaver" sequenceName="flight_id_seq" startValue="1" incrementBy="1"/>
+
+        <createTable schemaName="radar_eventsaver" tableName="flight">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="icao" type="varchar2(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="uuid" type="uuid">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flight" type="varchar2(16)"/>
+            <column name="start" type="timestamptz"/>
+            <column name="stop" type="timestamptz"/>
+        </createTable>
+
+        <createIndex tableName="flight" indexName="flight_icao_start_stop_idx" schemaName="radar_eventsaver">
+            <column name="icao"/>
+            <column name="start"/>
+            <column name="stop"/>
+        </createIndex>
+
+        <createIndex tableName="flight" indexName="flight_uuid" schemaName="radar_eventsaver">
+            <column name="uuid"/>
+        </createIndex>
+
+    </changeSet>
+</databaseChangeLog>
