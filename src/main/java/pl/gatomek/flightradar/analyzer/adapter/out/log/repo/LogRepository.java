@@ -4,8 +4,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import pl.gatomek.flightradar.analyzer.adapter.out.log.model.FlightBorderLogDto;
 import pl.gatomek.flightradar.analyzer.adapter.out.log.model.LogEntity;
 
+import java.time.Instant;
 import java.util.List;
 
 @Repository
@@ -13,51 +15,86 @@ public interface LogRepository extends JpaRepository<LogEntity, Long> {
 
     // @formatter:off
     @Query( """
-        select al from LogEntity al
-        where al.id < :logId and al.icao = :icao
-        order by al.id desc limit 1
-        """
+        select log from LogEntity log
+        where log.icao = :icao and log.timestamp >= :start
+        order by log.timestamp"""
     )
-    // @formatter:on
-    LogEntity findPrevLog(@Param("logId") Long logId, @Param("icao") String icao);
+     // @formatter:on
+    List<LogEntity> getFlightLogsForIcao(
+            @Param("icao") String icao,
+            @Param("start") Instant start
+    );
 
     // @formatter:off
     @Query( """
-        select al from LogEntity al
-        where al.icao = :icao
-        order by al.id asc
-        """
+        select log from LogEntity log
+        where log.icao = :icao and log.timestamp >= :start and log.timestamp <= :stop
+        order by log.timestamp"""
     )
     // @formatter:on
-    List<LogEntity> getAllLogsForIcao(@Param("icao") String icao);
+    List<LogEntity> getFlightLogsForIcao(
+            @Param("icao") String icao,
+            @Param("start") Instant start,
+            @Param("stop") Instant stop
+    );
 
     // @formatter:off
-    @Query( """
-        select al from LogEntity al
-        where al.icao = :icao and al.id > :logId
-        order by al.id asc
-        """
+    @Query(
+            value = """
+            with logs_with_delta as
+            (
+                select
+                    id,
+                    icao,
+                    timestamp,
+                    flight,
+                    LAG(timestamp,1) over (order by e.timestamp ) as prev_timestamp,
+                    extract( epoch from( timestamp - LAG(timestamp) over (order by e.timestamp ))) as delta
+                from radar_eventsaver.log e
+                where e.icao = :icao
+            )
+            select
+                log.id,
+                log.icao,
+                log.flight,
+                log.timestamp,
+                log.prev_timestamp as prevTimestamp,
+                log.delta
+            from logs_with_delta log
+            where (delta is null or delta > 1800)
+            order by log.timestamp""",
+            nativeQuery = true
     )
     // @formatter:on
-    List<LogEntity> getAllLogsForIcaoAfterLogId(@Param("icao") String icao, @Param("logId") Long logId);
+    List<FlightBorderLogDto> getFlightBorderLogsForIcao(@Param("icao") String icao);
 
     // @formatter:off
-    @Query( """
-        select al from LogEntity al
-        where al.icao = :icao and al.id >= :beginLogId
-        order by al.id asc
-        """
+    @Query(
+            value = """
+            with logs_with_delta as
+            (
+                select
+                    id,
+                    icao,
+                    timestamp,
+                    flight,
+                    LAG(timestamp,1) over (order by e.timestamp ) as prev_timestamp,
+                    extract( epoch from( timestamp - LAG(timestamp) over (order by e.timestamp ))) as delta
+                from radar_eventsaver.log e
+                where e.icao = :icao and e.timestamp >= :start
+            )
+            select
+                log.id,
+                log.icao,
+                log.flight,
+                log.timestamp,
+                log.prev_timestamp as prevTimestamp,
+                log.delta
+            from logs_with_delta log
+            where (delta is null or delta > 1800)
+            order by log.timestamp""",
+            nativeQuery = true
     )
     // @formatter:on
-    List<LogEntity> getLogsForIcao(@Param("icao") String icao, @Param("beginLogId") Long beginLogId);
-
-    // @formatter:off
-    @Query( """
-        select al from LogEntity al
-        where al.icao = :icao and al.id >= :beginLogId and al.id <= :endLogId
-        order by al.id asc
-        """
-    )
-    // @formatter:on
-    List<LogEntity> getLogsForIcao(@Param("icao") String icao, @Param("beginLogId") Long beginLogId, @Param("endLogId") Long endLogId);
+    List<FlightBorderLogDto> getFlightBorderLogsForIcao(@Param("icao") String icao, @Param("start") Instant start);
 }
