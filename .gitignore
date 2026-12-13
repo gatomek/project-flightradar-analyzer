@@ -1,6 +1,7 @@
 .idea/
 .mvn/
 target/
+cr/
 
 mvnw
 mvnw.cmd

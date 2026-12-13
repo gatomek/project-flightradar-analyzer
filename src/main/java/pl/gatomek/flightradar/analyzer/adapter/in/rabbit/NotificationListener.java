@@ -6,6 +6,8 @@ import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
 import pl.gatomek.flightradar.analyzer.application.port.in.NotificationBufferUseCase;
 
+import java.nio.charset.StandardCharsets;
+
 @RequiredArgsConstructor
 @Component
 public class NotificationListener {
@@ -16,7 +18,7 @@ public class NotificationListener {
     @RabbitListener(queues = LOG_NOTIFICATION)
     public void receiveMessage(Message message) {
         byte[] body = message.getBody();
-        String icao = new String(body);
+        String icao = new String(body, StandardCharsets.UTF_8);
         notificationBufferUseCase.setNotification(icao);
     }
 }

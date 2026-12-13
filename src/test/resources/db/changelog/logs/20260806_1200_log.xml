@@ -1,0 +1,54 @@
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="
+                    http://www.liquibase.org/xml/ns/dbchangelog
+                    http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd"
+>
+    <changeSet id="20260806_1200_log" author="gatomek">
+
+        <createSequence schemaName="radar_eventsaver" sequenceName="log_id_seq" startValue="1" incrementBy="1"/>
+
+        <createTable schemaName="radar_eventsaver" tableName="log">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="timestamp" type="timestamptz">
+                <constraints nullable="false"/>
+            </column>
+            <column name="icao" type="varchar2(16)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="flight" type="varchar2(32)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="latitude" type="numeric(9,6)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="longitude" type="numeric(9,6)">
+                <constraints nullable="true"/>
+            </column>
+            <column name="alt_baro" type="varchar2(16)">
+                <constraints nullable="true"/>
+            </column>
+        </createTable>
+
+        <createIndex tableName="log" indexName="log_icao_idx" schemaName="radar_eventsaver">
+            <column name="icao"/>
+        </createIndex>
+
+        <createIndex tableName="log" indexName="log_icao_id_idx" schemaName="radar_eventsaver">
+            <column name="icao"/>
+            <column name="id"/>
+        </createIndex>
+
+        <setTableRemarks tableName="log" schemaName="radar_eventsaver" remarks="Log table" />
+
+        <setColumnRemarks schemaName="radar_eventsaver" tableName="log" columnName="timestamp"  remarks="Log time" />
+        <setColumnRemarks schemaName="radar_eventsaver" tableName="log" columnName="icao" remarks="ICAO code" />
+        <setColumnRemarks schemaName="radar_eventsaver" tableName="log" columnName="flight" remarks="Flight code" />
+        <setColumnRemarks schemaName="radar_eventsaver" tableName="log" columnName="latitude" remarks="Latitude" />
+        <setColumnRemarks schemaName="radar_eventsaver" tableName="log" columnName="longitude" remarks="Longitude" />
+        <setColumnRemarks schemaName="radar_eventsaver" tableName="log" columnName="alt_baro" remarks="Barometric Altitude" />
+
+    </changeSet>
+</databaseChangeLog>
