@@ -3,7 +3,7 @@ package pl.gatomek.flightradar.analyzer.application.port.in;
 import java.util.List;
 
 public interface NotificationBufferUseCase {
-    void setNotification(String icao);
+    void setNotification(List<String> icaoList);
 
     List<String> getNotifications();
 }
