@@ -1,6 +1,6 @@
 package pl.gatomek.flightradar.analyzer.application.domain.service;
 
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import pl.gatomek.flightradar.analyzer.application.port.in.NotificationBufferUseCase;
 
 import java.util.ArrayList;
@@ -11,19 +11,18 @@ import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
-@Component
+@Service
 public class NotificationBufferService implements NotificationBufferUseCase {
 
-    private final Set<String> icaoBuffer = new HashSet<>(1000);
+    private final Set<String> icaoBuffer = HashSet.newHashSet(1000);
     private final ReadWriteLock lock = new ReentrantReadWriteLock();
     private final Lock writeLock = lock.writeLock();
 
     @Override
-    public void setNotification(String icao) {
+    public void setNotification(List<String> icaoList) {
         try {
             writeLock.lock();
-
-            icaoBuffer.add(icao);
+            icaoBuffer.addAll(icaoList);
         } finally {
             writeLock.unlock();
         }
